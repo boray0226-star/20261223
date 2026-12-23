@@ -1,0 +1,3448 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>魔導圖書館：《中文圖書分類法》奇幻試煉</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne base surfaces: Prussian midnight library */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents (Fire-Gold & Ice-Blue Portals + Nocturne Brass) */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Portal & RPG semantic tokens */
+      --portal-gold: #f5a623;
+      --portal-gold-deep: #8c4a08;
+      --portal-ice: #4fd2ff;
+      --portal-ice-deep: #0e4a73;
+      --hp-heart: #f26b7a;
+      --hp-empty: #24324d;
+      --xp-fill: #dfaa5b;
+      --combo-flame: #ff9f43;
+      --castle-sky: #070c17;
+      --wood-desk: #191418;
+      --wood-edge: #382a27;
+      --parchment-glow: #f7ebd2;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --warning: #f0b354;
+      --focus: var(--primary);
+
+      /* Fonts (Non-Latin Chinese first, JetBrains Mono for codes/numbers) */
+      --font-headline: 'Noto Serif TC', 'EB Garamond', serif;
+      --font-body: 'Noto Sans TC', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans TC', monospace;
+
+      /* Tool Type Scale */
+      --display-size: clamp(1.65rem, 1.3rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.18rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.18vw, 1.03rem);
+      --label-size: 0.78rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.625rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.06);
+      --brass-glow: radial-gradient(circle at 18% 22%, rgba(245, 166, 35, 0.14), transparent 46%),
+                    radial-gradient(circle at 82% 24%, rgba(79, 210, 255, 0.14), transparent 48%);
+      --gold-aura: 0 0 22px rgba(245, 166, 35, 0.28);
+      --ice-aura: 0 0 22px rgba(79, 210, 255, 0.26);
+      --sky-tint: color-mix(in srgb, var(--tertiary) 14%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 16%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --glass-backdrop: rgba(10, 16, 29, 0.84);
+      --modal-backdrop: rgba(7, 12, 23, 0.86);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Atmospheric Magic Library Backdrop */
+    .library-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+    }
+    .library-backdrop svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .portal-spin-gold {
+      transform-origin: 210px 390px;
+      animation: portalPulse 14s linear infinite;
+    }
+    .portal-spin-ice {
+      transform-origin: 1230px 390px;
+      animation: portalPulseRev 16s linear infinite;
+    }
+    .float-candle {
+      animation: candleFloat 4.5s var(--ease-in-out) infinite alternate;
+    }
+    .float-candle-delay {
+      animation: candleFloat 5.2s var(--ease-in-out) infinite alternate-reverse;
+    }
+    @keyframes portalPulse {
+      from { transform: rotate(0deg) scale(1); opacity: 0.72; }
+      50% { transform: rotate(180deg) scale(1.04); opacity: 0.92; }
+      to { transform: rotate(360deg) scale(1); opacity: 0.72; }
+    }
+    @keyframes portalPulseRev {
+      from { transform: rotate(360deg) scale(1); opacity: 0.72; }
+      50% { transform: rotate(180deg) scale(1.05); opacity: 0.92; }
+      to { transform: rotate(0deg) scale(1); opacity: 0.72; }
+    }
+    @keyframes candleFloat {
+      from { transform: translateY(0px); opacity: 0.85; }
+      to { transform: translateY(-9px); opacity: 1; }
+    }
+
+    /* Full-Screen Game Shell */
+    .game-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-xl);
+      gap: var(--space-md);
+    }
+    .game-shell * { min-width: 0; }
+
+    /* Top RPG HUD */
+    .rpg-hud {
+      background: var(--glass-backdrop);
+      backdrop-filter: blur(10px);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight), var(--gold-aura);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .hud-identity {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .wizard-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      border: 1px solid var(--primary);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .rank-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rank-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .level-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      letter-spacing: 0.04em;
+    }
+
+    .hud-vitals {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .vital-block {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 38px;
+    }
+    .hearts-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .heart-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--hp-heart);
+      transition: transform var(--dur-short) var(--ease-out), opacity var(--dur-short);
+    }
+    .heart-icon.lost {
+      color: var(--hp-empty);
+      opacity: 0.45;
+      transform: scale(0.85);
+    }
+    .xp-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 118px;
+    }
+    .xp-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .xp-track {
+      height: 7px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      border: var(--hairline);
+    }
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--portal-gold));
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+      width: 0%;
+    }
+    .combo-badge {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      transition: transform var(--dur-micro) var(--ease-out), color var(--dur-short), border-color var(--dur-short);
+    }
+    .combo-badge.hot {
+      color: var(--combo-flame);
+      border-color: var(--combo-flame);
+      background: var(--primary-container);
+      box-shadow: var(--gold-aura);
+      transform: scale(1.05);
+    }
+    .stat-chip {
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      color: var(--primary);
+    }
+    .stat-chip.ice {
+      color: var(--tertiary);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .btn-hud {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro), border-color var(--dur-micro), transform var(--dur-micro);
+    }
+    .btn-hud:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn-hud:active {
+      transform: translateY(1px);
+    }
+    .btn-hud.is-armed {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Main Stage Container */
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      justify-content: center;
+    }
+
+    /* Hero Banner on Adventure Map */
+    .quest-hero {
+      background: var(--glass-backdrop);
+      backdrop-filter: blur(8px);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .quest-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--brass-glow);
+    }
+    .quest-hero-text {
+      position: relative;
+      z-index: 1;
+      max-width: 68ch;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      background: var(--sky-tint);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      padding: 2px 10px;
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-xs);
+    }
+    .quest-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.18;
+      color: var(--on-surface);
+    }
+    .quest-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+    .quest-subtitle {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+    .hero-quick-cta {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn-primary-quest {
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      background: linear-gradient(135deg, var(--primary), var(--portal-gold));
+      color: var(--on-primary);
+      font-weight: 700;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--gold-aura);
+      transition: transform var(--dur-micro) var(--ease-out), filter var(--dur-micro);
+    }
+    .btn-primary-quest:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-primary-quest:active {
+      transform: translateY(1px);
+    }
+    .btn-secondary-quest {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      color: var(--tertiary);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color var(--dur-micro), border-color var(--dur-micro);
+    }
+    .btn-secondary-quest:hover {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+
+    /* 5-Portal Adventure Map Grid */
+    .portal-map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .portal-card {
+      container-type: inline-size;
+      background: var(--glass-backdrop);
+      backdrop-filter: blur(8px);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      position: relative;
+      transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short), box-shadow var(--dur-short);
+    }
+    .portal-card.unlocked {
+      border-color: color-mix(in srgb, var(--primary) 60%, var(--outline));
+      box-shadow: var(--panel-highlight), var(--gold-aura);
+    }
+    .portal-card.unlocked:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+    .portal-card.cleared {
+      border-color: color-mix(in srgb, var(--positive) 55%, var(--outline));
+      box-shadow: var(--panel-highlight), var(--ice-aura);
+    }
+    .portal-card.locked {
+      opacity: 0.72;
+      background: var(--surface-container-low);
+    }
+    .portal-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .portal-stage-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px 8px;
+      border-radius: var(--rounded);
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .portal-card.cleared .portal-stage-tag {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 40%, transparent);
+    }
+    .portal-card.locked .portal-stage-tag {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+    .portal-stars {
+      display: flex;
+      gap: 3px;
+      color: var(--outline);
+    }
+    .portal-stars .star-lit {
+      color: var(--primary);
+    }
+    .portal-ring-emblem {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--rounded-full);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, var(--surface-container-high), var(--background));
+      border: 2px solid var(--tertiary);
+      box-shadow: var(--ice-aura);
+      color: var(--tertiary);
+      flex-shrink: 0;
+    }
+    .portal-card.unlocked .portal-ring-emblem {
+      border-color: var(--primary);
+      box-shadow: var(--gold-aura);
+      color: var(--primary);
+    }
+    .portal-card.locked .portal-ring-emblem {
+      border-color: var(--outline);
+      box-shadow: none;
+      color: var(--secondary);
+    }
+    .portal-card-body {
+      display: flex;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .portal-card-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .portal-card-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+    .portal-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .badge-mini {
+      font-size: 0.8rem;
+      color: var(--tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-portal-enter {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: var(--on-primary);
+      transition: transform var(--dur-micro), filter var(--dur-micro);
+    }
+    .btn-portal-enter:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .btn-portal-enter:disabled {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+      border: var(--hairline);
+    }
+
+    /* Battle / Puzzle Arena */
+    .arena-panel {
+      background: var(--glass-backdrop);
+      backdrop-filter: blur(10px);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight), var(--ice-aura);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+    .arena-panel.shake {
+      animation: arenaShake 0.36s var(--ease-out);
+    }
+    @keyframes arenaShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    .arena-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .arena-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .arena-stage-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .arena-stage-name {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .arena-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .progress-pips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .pip {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      border: 1px solid var(--outline);
+      transition: background-color var(--dur-short), transform var(--dur-short);
+    }
+    .pip.done {
+      background: var(--positive);
+      border-color: var(--positive);
+    }
+    .pip.current {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.2);
+    }
+    .btn-hint-pouch {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      border: 1px solid var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: var(--gold-aura);
+      transition: transform var(--dur-micro), filter var(--dur-micro);
+    }
+    .btn-hint-pouch:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    /* Monster / Mystery Book Card */
+    .quest-prompt-box {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--space-lg);
+      align-items: center;
+      position: relative;
+    }
+    @container (max-width: 580px) {
+      .quest-prompt-box {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+      }
+    }
+    .tome-avatar {
+      width: 88px;
+      height: 106px;
+      border-radius: var(--rounded);
+      background: linear-gradient(145deg, var(--surface-container-high), var(--background));
+      border: 2px solid var(--primary);
+      box-shadow: var(--gold-aura);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: var(--space-xs);
+      color: var(--primary);
+      position: relative;
+    }
+    .tome-avatar.ice {
+      border-color: var(--tertiary);
+      box-shadow: var(--ice-aura);
+      color: var(--tertiary);
+    }
+    .tome-spine-tag {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline);
+      color: var(--on-surface);
+    }
+    .prompt-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .prompt-title {
+      font-family: var(--font-headline);
+      font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.65rem);
+      font-weight: 700;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+    .prompt-desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Stage 1: 10 Classification Portals */
+    .ten-portals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .class-portal-btn {
+      min-height: 76px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: transform var(--dur-micro), border-color var(--dur-micro), background-color var(--dur-micro), box-shadow var(--dur-micro);
+    }
+    .class-portal-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+      box-shadow: var(--ice-aura);
+      transform: translateY(-2px);
+    }
+    .class-portal-btn.correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .class-portal-btn.wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+    .class-code-badge {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+      background: var(--primary-container);
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+      padding: 6px 9px;
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+    }
+    .class-name-text {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      display: block;
+    }
+    .class-sub-text {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    /* Stage 2: Call Number Anatomy & Alchemy Slots */
+    .anatomy-digits-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-lg);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+    }
+    .digit-rune-btn {
+      min-width: 68px;
+      min-height: 82px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+      border: 2px solid var(--outline);
+      font-family: var(--font-label);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform var(--dur-micro), border-color var(--dur-micro), box-shadow var(--dur-micro);
+    }
+    .digit-rune-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      box-shadow: var(--gold-aura);
+      transform: translateY(-2px);
+    }
+    .digit-rune-btn.correct {
+      border-color: var(--positive);
+      background: var(--positive-tint);
+      color: var(--positive);
+    }
+    .digit-rune-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-tint);
+      color: var(--error);
+    }
+    .digit-pos-hint {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .alchemy-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .alchemy-equation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+      padding: var(--space-lg);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+    }
+    .alchemy-slot {
+      min-width: 140px;
+      min-height: 64px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: 2px dashed var(--outline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .alchemy-slot.filled {
+      border-style: solid;
+      border-color: var(--tertiary);
+      background: var(--sky-tint);
+    }
+    .alchemy-slot.result {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--primary-container);
+      min-width: 120px;
+    }
+    .alchemy-slot-label {
+      font-size: 0.74rem;
+      color: var(--on-surface-variant);
+    }
+    .alchemy-slot-val {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .alchemy-choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Stage 3 & Generic Choice Cards */
+    .imp-claim-banner {
+      background: var(--error-tint);
+      border: 1px solid color-mix(in srgb, var(--error) 45%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+    }
+    .reality-scan-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .scan-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .scan-card-label {
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      color: var(--tertiary);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .option-card-btn {
+      min-height: 58px;
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-weight: 600;
+      transition: transform var(--dur-micro), border-color var(--dur-micro), background-color var(--dur-micro);
+    }
+    .option-card-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .option-card-btn.correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .option-card-btn.wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Stage 4: Author Cipher Forge */
+    .forge-blueprint {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+    }
+    .calligraphy-char-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .calligraphy-glyph {
+      width: 96px;
+      height: 96px;
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+      border: 2px solid var(--primary);
+      box-shadow: var(--gold-aura);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-headline);
+      font-size: 3.4rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      position: relative;
+    }
+    .glyph-ref-tag {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--tertiary);
+    }
+    .cipher-anvil-slots {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .anvil-slot {
+      width: 56px;
+      height: 68px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: 2px solid var(--outline);
+      font-family: var(--font-label);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+    .anvil-slot.filled {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .anvil-slot.active-cursor {
+      border-color: var(--tertiary);
+      box-shadow: var(--ice-aura);
+    }
+    .cipher-pad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .cipher-key-btn {
+      min-height: 54px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform var(--dur-micro), border-color var(--dur-micro), background-color var(--dur-micro);
+    }
+    .cipher-key-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+      transform: translateY(-1px);
+    }
+    .cipher-num {
+      font-family: var(--font-label);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .cipher-desc {
+      font-size: 0.78rem;
+      color: var(--on-surface);
+    }
+    .forge-action-bar {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    /* Stage 5: Interactive Bookshelf Ordering */
+    .shelf-arena {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .library-shelf-rack {
+      background: var(--wood-desk);
+      border: 2px solid var(--wood-edge);
+      border-bottom: 10px solid var(--wood-edge);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      min-height: 158px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    @media (max-width: 640px) {
+      .library-shelf-rack {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .shelf-slot-drop {
+      min-height: 122px;
+      border-radius: var(--rounded);
+      border: 2px dashed var(--outline);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs);
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: 0.8rem;
+    }
+    .shelf-slot-drop.filled {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--surface-container);
+      padding: 0;
+    }
+    .book-spine-card {
+      width: 100%;
+      min-height: 118px;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      background: linear-gradient(180deg, var(--surface-container-high), var(--surface-container));
+      border: 2px solid var(--tertiary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      transition: transform var(--dur-micro), border-color var(--dur-micro);
+    }
+    .book-spine-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+    .book-spine-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .call-label-sticker {
+      background: var(--parchment-glow);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 8px;
+      border-radius: 3px;
+      width: 100%;
+      line-height: 1.25;
+    }
+    .tray-books-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Battle Feedback Banner */
+    .feedback-banner {
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      animation: slideUpFade var(--dur-short) var(--ease-out);
+    }
+    .feedback-banner.is-success {
+      background: var(--positive-tint);
+      border: 1px solid var(--positive);
+    }
+    .feedback-banner.is-error {
+      background: var(--error-tint);
+      border: 1px solid var(--error);
+    }
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .feedback-msg-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin: 0 0 2px;
+    }
+    .feedback-msg-body {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: 0.94rem;
+    }
+
+    /* Modals: Magic Pouch Hint Scroll, Victory, Badge Vault */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface-container);
+      border: 2px solid var(--primary);
+      box-shadow: var(--gold-aura);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      animation: slideUpFade var(--dur-short) var(--ease-out);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .modal-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-close-modal {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      color: var(--on-surface);
+      display: grid;
+      place-items: center;
+    }
+    .btn-close-modal:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .hint-scroll-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .rhyme-callout {
+      background: var(--primary-container);
+      border-left: 4px solid var(--primary);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: 1.08rem;
+      color: var(--on-primary-container);
+      line-height: 1.65;
+    }
+    .hint-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .hint-mini-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .hint-mini-card strong {
+      color: var(--tertiary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Badge Vault Grid */
+    .badges-vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .badge-trophy-card {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .badge-trophy-card.earned {
+      border-color: var(--primary);
+      box-shadow: var(--gold-aura);
+    }
+    .badge-trophy-card.unearned {
+      opacity: 0.45;
+    }
+
+    /* Victory Stage Screen */
+    .victory-card {
+      text-align: center;
+      align-items: center;
+      padding: var(--space-xl) var(--space-lg);
+    }
+    .victory-stars-big {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      font-size: 2rem;
+      color: var(--outline);
+    }
+    .victory-stars-big .lit {
+      color: var(--primary);
+    }
+    .victory-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-md);
+    }
+    .victory-stat-box {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-lg);
+    }
+    .victory-stat-val {
+      font-family: var(--font-label);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Mobile Page Layout Adaptation */
+    @media (max-width: 640px) {
+      .game-shell {
+        padding: var(--space-sm) var(--space-sm) var(--space-lg);
+      }
+      .rpg-hud {
+        padding: var(--space-sm);
+      }
+      .arena-panel {
+        padding: var(--space-md);
+      }
+      .quest-hero {
+        padding: var(--space-md);
+      }
+      .hud-actions .btn-hud span {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Atmospheric Ancient Magic Library + Twin Fire-Gold & Ice-Blue Portals + Distant Castle -->
+  <div class="library-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="goldPortalGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="var(--portal-gold)" stop-opacity="0.72"/>
+          <stop offset="48%" stop-color="var(--portal-gold-deep)" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="var(--background)" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="icePortalGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="var(--portal-ice)" stop-opacity="0.68"/>
+          <stop offset="48%" stop-color="var(--portal-ice-deep)" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="var(--background)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="windowSky" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="var(--castle-sky)"/>
+          <stop offset="70%" stop-color="var(--surface-container-low)"/>
+          <stop offset="100%" stop-color="var(--surface-container)"/>
+        </linearGradient>
+        <linearGradient id="deskGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="var(--wood-edge)"/>
+          <stop offset="100%" stop-color="var(--wood-desk)"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Deep Midnight Library Vault -->
+      <rect width="1440" height="900" fill="var(--background)"/>
+
+      <!-- Grand Arched Window & Distant Magic Castle Silhouette -->
+      <path d="M510 680 L510 260 Q510 85 720 85 Q930 85 930 260 L930 680 Z" fill="url(#windowSky)" stroke="var(--outline-variant)" stroke-width="4"/>
+      <!-- Starlight -->
+      <circle cx="590" cy="180" r="2" fill="var(--on-surface)" opacity="0.8"/>
+      <circle cx="655" cy="135" r="1.5" fill="var(--tertiary)" opacity="0.9"/>
+      <circle cx="780" cy="150" r="2.2" fill="var(--primary)" opacity="0.85"/>
+      <circle cx="845" cy="205" r="1.5" fill="var(--on-surface)" opacity="0.7"/>
+      <circle cx="715" cy="115" r="2" fill="var(--primary)" opacity="0.9"/>
+      <circle cx="620" cy="245" r="1.3" fill="var(--tertiary)" opacity="0.65"/>
+
+      <!-- Distant Magic Castle Silhouette -->
+      <path d="M525 560 L570 560 L570 430 L595 360 L620 430 L620 470 L660 470 L660 355 L685 275 L710 355 L710 415 L745 415 L745 310 L768 240 L792 310 L792 460 L835 460 L835 395 L858 335 L880 395 L880 560 L920 560 L920 680 L525 680 Z" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="2"/>
+      <!-- Lit Castle Windows -->
+      <rect x="680" y="385" width="8" height="14" rx="4" fill="var(--primary)" opacity="0.8"/>
+      <rect x="764" y="345" width="8" height="15" rx="4" fill="var(--primary)" opacity="0.9"/>
+      <rect x="592" y="455" width="7" height="12" rx="3" fill="var(--tertiary)" opacity="0.75"/>
+      <rect x="854" y="425" width="7" height="12" rx="3" fill="var(--primary)" opacity="0.75"/>
+
+      <!-- Tall Gothic Library Bookshelves Left & Right -->
+      <g opacity="0.75">
+        <rect x="20" y="60" width="320" height="720" rx="8" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="2"/>
+        <line x1="20" y1="200" x2="340" y2="200" stroke="var(--outline)" stroke-width="3"/>
+        <line x1="20" y1="350" x2="340" y2="350" stroke="var(--outline)" stroke-width="3"/>
+        <line x1="20" y1="500" x2="340" y2="500" stroke="var(--outline)" stroke-width="3"/>
+        <line x1="20" y1="650" x2="340" y2="650" stroke="var(--outline)" stroke-width="3"/>
+
+        <rect x="1100" y="60" width="320" height="720" rx="8" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="2"/>
+        <line x1="1100" y1="200" x2="1420" y2="200" stroke="var(--outline)" stroke-width="3"/>
+        <line x1="1100" y1="350" x2="1420" y2="350" stroke="var(--outline)" stroke-width="3"/>
+        <line x1="1100" y1="500" x2="1420" y2="500" stroke="var(--outline)" stroke-width="3"/>
+        <line x1="1100" y1="650" x2="1420" y2="650" stroke="var(--outline)" stroke-width="3"/>
+      </g>
+
+      <!-- Swirling Fire-Gold Smoke Portal (Left) -->
+      <circle cx="210" cy="390" r="245" fill="url(#goldPortalGlow)"/>
+      <g class="portal-spin-gold">
+        <ellipse cx="210" cy="390" rx="140" ry="185" fill="none" stroke="var(--portal-gold)" stroke-width="2.5" stroke-dasharray="18 12" opacity="0.65"/>
+        <ellipse cx="210" cy="390" rx="102" ry="145" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="9 8" opacity="0.55"/>
+      </g>
+
+      <!-- Swirling Ice-Blue Smoke Portal (Right) -->
+      <circle cx="1230" cy="390" r="245" fill="url(#icePortalGlow)"/>
+      <g class="portal-spin-ice">
+        <ellipse cx="1230" cy="390" rx="140" ry="185" fill="none" stroke="var(--portal-ice)" stroke-width="2.5" stroke-dasharray="18 12" opacity="0.65"/>
+        <ellipse cx="1230" cy="390" rx="102" ry="145" fill="none" stroke="var(--tertiary)" stroke-width="1.8" stroke-dasharray="9 8" opacity="0.55"/>
+      </g>
+
+      <!-- Floating Library Candles -->
+      <g class="float-candle">
+        <rect x="430" y="210" width="12" height="38" rx="3" fill="var(--on-surface)" opacity="0.7"/>
+        <ellipse cx="436" cy="202" rx="5" ry="9" fill="var(--portal-gold)" opacity="0.9"/>
+      </g>
+      <g class="float-candle-delay">
+        <rect x="995" y="235" width="12" height="36" rx="3" fill="var(--on-surface)" opacity="0.7"/>
+        <ellipse cx="1001" cy="227" rx="5" ry="9" fill="var(--portal-ice)" opacity="0.9"/>
+      </g>
+
+      <!-- Foreground Scholar's Desk & Open Enchanted Grimoire -->
+      <path d="M0 780 L1440 780 L1440 900 L0 900 Z" fill="url(#deskGrad)"/>
+      <line x1="0" y1="780" x2="1440" y2="780" stroke="var(--outline)" stroke-width="2" opacity="0.6"/>
+      <g opacity="0.88" transform="translate(595, 742)">
+        <path d="M12 45 Q65 25 125 45 L125 98 Q65 78 12 98 Z" fill="var(--parchment-glow)" stroke="var(--primary)" stroke-width="2"/>
+        <path d="M238 45 Q185 25 125 45 L125 98 Q185 78 238 98 Z" fill="var(--parchment-glow)" stroke="var(--primary)" stroke-width="2"/>
+        <line x1="125" y1="45" x2="125" y2="98" stroke="var(--portal-gold-deep)" stroke-width="3"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Main RPG Shell -->
+  <div class="game-shell">
+
+    <!-- Top RPG HUD -->
+    <header class="rpg-hud">
+      <div class="hud-identity">
+        <div class="wizard-crest" aria-hidden="true">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <div class="rank-meta">
+          <span class="rank-title" id="hud-rank-title">見習魔法學徒</span>
+          <span class="level-pill" id="hud-level-pill">LV.1 · 冒險啟程</span>
+        </div>
+      </div>
+
+      <div class="hud-vitals">
+        <div class="vital-block" title="生命值愛心">
+          <div class="hearts-row" id="hud-hearts" aria-label="生命值"></div>
+        </div>
+
+        <div class="vital-block">
+          <div class="xp-wrap">
+            <div class="xp-label-row">
+              <span>EXP</span>
+              <span id="hud-xp-text">0 / 100</span>
+            </div>
+            <div class="xp-track">
+              <div class="xp-fill" id="hud-xp-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="combo-badge" id="hud-combo">COMBO x0</div>
+
+        <div class="stat-chip" title="魔法金幣">
+          <i data-lucide="coins" width="16" height="16"></i>
+          <span id="hud-coins">0</span>
+        </div>
+
+        <div class="stat-chip ice" title="已收集守護徽章">
+          <i data-lucide="award" width="16" height="16"></i>
+          <span id="hud-badges">0 / 5</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="btn-hud" id="btn-nav-map" onclick="goToMap()">
+          <i data-lucide="map" width="18" height="18"></i>
+          <span>冒險地圖</span>
+        </button>
+        <button type="button" class="btn-hud" onclick="openBadgeVault()">
+          <i data-lucide="trophy" width="18" height="18"></i>
+          <span>徽章寶庫</span>
+        </button>
+        <button type="button" class="btn-hud" id="btn-sound-toggle" onclick="toggleSound()">
+          <i data-lucide="volume-2" width="18" height="18" id="sound-icon"></i>
+          <span id="sound-label">音效開</span>
+        </button>
+        <button type="button" class="btn-hud" id="btn-reset-progress" onclick="handleResetProgress(this)">
+          <i data-lucide="rotate-ccw" width="18" height="18"></i>
+          <span>重置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Dynamic Game Stage -->
+    <main class="main-stage" id="main-stage">
+
+      <!-- VIEW 1: ADVENTURE QUEST MAP -->
+      <section id="view-map">
+        <div class="quest-hero">
+          <div class="quest-hero-text">
+            <span class="hero-kicker">
+              <i data-lucide="flame" width="14" height="14"></i>
+              <span>MYSTIC ARCHIVE QUEST · 中文圖書分類法冒險</span>
+            </span>
+            <h1 class="quest-title">魔導圖書館：<em>五大傳送門試煉</em></h1>
+            <p class="quest-subtitle">古老魔導書失序飛散！依序闖過五座魔法傳送門，蒐集齊全五大守護徽章即可晉升大圖書館守護者。</p>
+          </div>
+          <div class="hero-quick-cta">
+            <button type="button" class="btn-primary-quest" id="btn-continue-quest" onclick="continueCurrentStage()">
+              <i data-lucide="swords" width="20" height="20"></i>
+              <span id="continue-quest-label">挑戰第一關</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="height: var(--space-md);"></div>
+
+        <div class="portal-map-grid" id="portal-map-grid">
+          <!-- Populated dynamically by renderMap() -->
+        </div>
+      </section>
+
+      <!-- VIEW 2: BATTLE / PUZZLE ARENA -->
+      <section id="view-arena" class="hidden">
+        <div class="arena-panel" id="arena-panel">
+          <div class="arena-header">
+            <div class="arena-title-group">
+              <span class="arena-stage-kicker" id="arena-stage-kicker">STAGE 1</span>
+              <h2 class="arena-stage-name" id="arena-stage-name">十大分類尋寶門</h2>
+            </div>
+
+            <div class="arena-controls">
+              <div class="progress-pips" id="arena-pips" aria-label="關卡題目進度"></div>
+              <button type="button" class="btn-hint-pouch" onclick="openHintPouch()">
+                <i data-lucide="scroll-text" width="18" height="18"></i>
+                <span>魔法錦囊</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Question / Monster Prompt -->
+          <div id="arena-question-host"></div>
+
+          <!-- Interactive Mechanic Workspace -->
+          <div id="arena-workspace"></div>
+
+          <!-- Battle Result Feedback Banner -->
+          <div id="arena-feedback" class="hidden"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: STAGE VICTORY / DEFEAT -->
+      <section id="view-result" class="hidden">
+        <div class="arena-panel victory-card" id="result-card">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL 1: MAGIC GRIMOIRE HINT POUCH -->
+  <div class="modal-overlay" id="modal-hint" role="dialog" aria-modal="true" aria-labelledby="hint-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="hint-modal-title">
+          <i data-lucide="sparkles" width="22" height="22"></i>
+          <span>魔法錦囊：秘傳小抄</span>
+        </h2>
+        <button type="button" class="btn-close-modal" onclick="closeModal('modal-hint')" aria-label="關閉魔法錦囊">
+          <i data-lucide="x" width="20" height="20"></i>
+        </button>
+      </div>
+      <div class="hint-scroll-body" id="hint-scroll-body"></div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" class="btn-primary-quest" onclick="closeModal('modal-hint')">收起錦囊，繼續戰鬥！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: BADGE & TROPHY VAULT -->
+  <div class="modal-overlay" id="modal-vault" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="vault-modal-title">
+          <i data-lucide="trophy" width="22" height="22"></i>
+          <span>魔法學院徽章寶庫</span>
+        </h2>
+        <button type="button" class="btn-close-modal" onclick="closeModal('modal-vault')" aria-label="關閉徽章寶庫">
+          <i data-lucide="x" width="20" height="20"></i>
+        </button>
+      </div>
+      <div id="vault-summary-stats" class="victory-stats-row"></div>
+      <div class="badges-vault-grid" id="badges-vault-grid"></div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       1. GAME DATA & CURRICULUM (Taiwan 《中文圖書分類法》)
+       ========================================================================= */
+    const RANKS = [
+      { minXp: 0, lv: 1, title: `見習魔法學徒`, sub: `初探古老藏書閣` },
+      { minXp: 120, lv: 2, title: `魔典書記官`, sub: `熟習十大魔導類目` },
+      { minXp: 280, lv: 3, title: `符文編目法師`, sub: `通曉分類原則與層級` },
+      { minXp: 480, lv: 4, title: `密碼鑄造大師`, sub: `精通作者號秘術` },
+      { minXp: 700, lv: 5, title: `大圖書館守護者`, sub: `全知分類秩序之主` }
+    ];
+
+    const STAGES = [
+      {
+        id: 1,
+        code: `STAGE 01`,
+        title: `十大分類尋寶門`,
+        subtitle: `十大類目與口訣直覺戰`,
+        badgeName: `炎金分類徽章`,
+        icon: `flame`,
+        portalColor: `gold`,
+        hintHtml: `
+          <div class="rhyme-callout">
+            <strong>【十大分類魔法口訣】</strong><br>
+            0 總 1 哲 2 宗教，3 科 4 應 5 社教，<br>
+            6 中 7 世 史地找，8 語 9 藝 真奇妙！
+          </div>
+          <div class="hint-grid">
+            <div class="hint-mini-card"><strong>000 總類</strong>百科全書、圖書館學、各類知識總匯</div>
+            <div class="hint-mini-card"><strong>100 哲學類</strong>思想、邏輯思考、心理學、倫理品德</div>
+            <div class="hint-mini-card"><strong>200 宗教類</strong>佛道基督教、神話、民間信仰</div>
+            <div class="hint-mini-card"><strong>300 科學類</strong>數學、物理化學、天文地球、動植物</div>
+            <div class="hint-mini-card"><strong>400 應用科學類</strong>醫學保健、烹飪家政、農工科技</div>
+            <div class="hint-mini-card"><strong>500 社會科學類</strong>教育、經濟、社會禮俗、政治法律</div>
+            <div class="hint-mini-card"><strong>600 中國史地</strong>中國與台灣本地歷史、地理與方志</div>
+            <div class="hint-mini-card"><strong>700 世界史地</strong>外國歷史地理、世界遊記、780傳記</div>
+            <div class="hint-mini-card"><strong>800 語言文學類</strong>各國語文、詩詞、散文、小說、童話</div>
+            <div class="hint-mini-card"><strong>900 藝術類</strong>音樂、繪畫、建築、攝影、戲劇運動</div>
+          </div>
+        `
+      },
+      {
+        id: 2,
+        code: `STAGE 02`,
+        title: `索書號解剖室`,
+        subtitle: `分類號層級與複分表解碼`,
+        badgeName: `秘銀層級徽章`,
+        icon: `flask-conical`,
+        portalColor: `ice`,
+        hintHtml: `
+          <div class="rhyme-callout">
+            <strong>【分類號四層級解剖】</strong><br>
+            由左到右越來越細：<strong>百位數（大類） → 十位數（綱） → 個位數（目） → 小數點後（細目）</strong>。<br>
+            例如 <code>857.7</code>：<code>8</code> 語言文學類 → <code>5</code> 中國文學 → <code>7</code> 小說 → <code>.7</code> 長篇小說。
+          </div>
+          <div class="hint-grid">
+            <div class="hint-mini-card"><strong>總論複分 04</strong>辭典、百科全書（如 <code>300</code> 科學 + <code>04</code> = <code>304</code> 科學辭典）</div>
+            <div class="hint-mini-card"><strong>總論複分 09</strong>歷史與現況（如 <code>900</code> 藝術 + <code>09</code> = <code>909</code> 藝術史；<code>520</code> 教育 + <code>09</code> = <code>520.9</code> 教育史）</div>
+            <div class="hint-mini-card"><strong>小技巧</strong>整百類號（如 <code>300</code>、<code>900</code>）加上總論複分時，末尾的兩個 0 會被複分號取代！</div>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        code: `STAGE 03`,
+        title: `編目室思辨法庭`,
+        subtitle: `圖書資料分類五項原則大考驗`,
+        badgeName: `天秤審判徽章`,
+        icon: `scale`,
+        portalColor: `gold`,
+        hintHtml: `
+          <div class="rhyme-callout">
+            <strong>【圖書資料分類五項原則】</strong><br>
+            面對狡猾書妖的陷阱題，只要掌握「實質、專一、客觀、永久、實用」五大金律就能看穿真相！
+          </div>
+          <div class="hint-grid">
+            <div class="hint-mini-card"><strong>1. 實質分類原則</strong>依書的「實際內容主題」分類，不能只看封面書名猜測！</div>
+            <div class="hint-mini-card"><strong>2. 專一分類原則</strong>一本實體書只能有一個主要分類號，歸入最切合的單一類目。</div>
+            <div class="hint-mini-card"><strong>3. 客觀分類原則</strong>依據作者原意與客觀內容分類，不能夾雜個人好惡偏見。</div>
+            <div class="hint-mini-card"><strong>4. 永久分類原則</strong>分類標準要前後一致、穩定長久，不能朝令夕改。</div>
+            <div class="hint-mini-card"><strong>5. 實用分類原則</strong>配合圖書館特性與讀者（如兒童）找書便利的實際需求。</div>
+          </div>
+        `
+      },
+      {
+        id: 4,
+        code: `STAGE 04`,
+        title: `作者號密碼工坊`,
+        subtitle: `首尾五筆與四角號碼實戰`,
+        badgeName: `符文鍛造徽章`,
+        icon: `hammer`,
+        portalColor: `ice`,
+        hintHtml: `
+          <div class="rhyme-callout">
+            <strong>【首尾五筆法（看起筆與收筆）】</strong><br>
+            <code>1</code> 點（丶） · <code>2</code> 橫（一／挑） · <code>3</code> 直（丨） · <code>4</code> 撇（丿） · <code>5</code> 捺／折（㇏／乛）<br>
+            例：「文」起筆點 <code>1</code>、收筆捺 <code>5</code> → <code>15</code>；「白」起筆撇 <code>4</code>、收筆橫 <code>2</code> → <code>42</code>。
+          </div>
+          <div class="rhyme-callout">
+            <strong>【四角號碼法（一橫二垂三點捺…）】</strong><br>
+            <code>0</code>頭 · <code>1</code>橫 · <code>2</code>垂 · <code>3</code>點 · <code>4</code>叉 · <code>5</code>插 · <code>6</code>方 · <code>7</code>角 · <code>8</code>八 · <code>9</code>小<br>
+            取角順序：左上 → 右上 → 左下 → 右下。<br>
+            <strong>作者號組合：</strong>單姓雙名（3字）取「<strong>姓前2碼 + 名1第1碼 + 名2第1碼</strong>」。
+          </div>
+        `
+      },
+      {
+        id: 5,
+        code: `STAGE 05`,
+        title: `書架撞號偵探局`,
+        subtitle: `區分號、傳記規則與精準排架`,
+        badgeName: `星冠守護徽章`,
+        icon: `crown`,
+        portalColor: `gold`,
+        hintHtml: `
+          <div class="rhyme-callout">
+            <strong>【大圖書館終極三法則】</strong><br>
+            1. <strong>傳記鐵則：</strong>一般傳記歸 <code>780</code>（<code>782</code>本國、<code>783–787</code>外國），作者號要取<strong>「被傳人（書中主角）」</strong>，不是寫書的作者！<br>
+            2. <strong>撞號區分號：</strong><code>v.2</code> 代表同一套書「第 2 冊（部冊號）」；<code>c.2</code> 代表完全相同的「第 2 本複本（複本號）」。<br>
+            3. <strong>排架順序：</strong>由左到右、由小到大！先比分類號（<strong>小數點後由左向右逐位比較</strong>，如 <code>857.69</code> 小於 <code>857.7</code>），再比作者號，最後比區分號！
+          </div>
+        `
+      }
+    ];
+
+    const TEN_CLASSES = [
+      { code: `000`, name: `總類`, desc: `百科・群經・目錄` },
+      { code: `100`, name: `哲學類`, desc: `思想・邏輯・心理` },
+      { code: `200`, name: `宗教類`, desc: `信仰・神話・佛道` },
+      { code: `300`, name: `科學類`, desc: `數學・自然・動植物` },
+      { code: `400`, name: `應用科學類`, desc: `醫藥・烹飪・科技` },
+      { code: `500`, name: `社會科學類`, desc: `教育・法律・經濟` },
+      { code: `600`, name: `中國史地`, desc: `本國與台灣史地` },
+      { code: `700`, name: `世界史地`, desc: `各國史地・遊記傳記` },
+      { code: `800`, name: `語言文學類`, desc: `語文・詩詞・小說` },
+      { code: `900`, name: `藝術類`, desc: `音樂・繪畫・建築` }
+    ];
+
+    const STAGE_QUESTIONS = {
+      1: [
+        {
+          type: `portal10`,
+          title: `《世界兒童大百科全書》`,
+          clue: `收錄天文、歷史、藝術與生活常識的萬用知識總集，任何單一學科都裝不下它！`,
+          answer: `000`,
+          explain: `涵蓋所有知識領域的百科全書與工具書，要送進「000 總類」傳送門！`
+        },
+        {
+          type: `portal10`,
+          title: `《小偵探的邏輯思考課：腦筋急轉彎與推理》`,
+          clue: `教你如何有條理地思考、判斷是非對錯，並認識人類心理的小秘密。`,
+          answer: `100`,
+          explain: `思考方法、邏輯、倫理與心理學，屬於「100 哲學類」！`
+        },
+        {
+          type: `portal10`,
+          title: `《台灣民間信仰與媽祖繞境文化》`,
+          clue: `介紹廟宇儀式、神明傳說以及人們心靈寄託的信仰故事。`,
+          answer: `200`,
+          explain: `各種宗教教義、神話故事與民間信仰，都要歸入「200 宗教類」！`
+        },
+        {
+          type: `portal10`,
+          title: `《恐龍化石與火山大爆發：地球自然科學圖鑑》`,
+          clue: `探索宇宙星球、地震原理與史前生物演化的奧秘。`,
+          answer: `300`,
+          explain: `探討大自然規律的數學、天文、物理與生物圖鑑，都在「300 科學類」！`
+        },
+        {
+          type: `portal10`,
+          title: `《魔法小小烘焙師：零失敗餅乾食譜》`,
+          clue: `一步步教你在廚房量麵粉、烤出香噴噴餅乾與保護飲食健康！`,
+          answer: `400`,
+          explain: `家政烹飪、醫療保健、農業與工程技術等實用技能，屬於「400 應用科學類」！`
+        },
+        {
+          type: `portal10`,
+          title: `《小小公民的憲法課：認識權利與校園規範》`,
+          clue: `說明社會如何運作、人與人之間的法律規範以及公民教育。`,
+          answer: `500`,
+          explain: `教育、法律、政治、經濟與社會制度，屬於「500 社會科學類」！`
+        },
+        {
+          type: `portal10`,
+          title: `《台灣百年鐵道與府城古蹟故事》`,
+          clue: `記錄台灣各地城鎮的百年變遷、山川地理與地方發展史。`,
+          answer: `600`,
+          explain: `本國（台灣與中國）的歷史與地理方志，歸在「600 中國史地類」！`
+        },
+        {
+          type: `portal10`,
+          title: `《古埃及金字塔與巴黎羅浮宮探險記》`,
+          clue: `跟著探險家跨越五大洲，認識外國古文明與世界各國風景。`,
+          answer: `700`,
+          explain: `世界各國的歷史、地理與遊記探險，屬於「700 世界史地類」！`
+        },
+        {
+          type: `portal10`,
+          title: `《西遊記：孫悟空大鬧天宮（青少年小說）》`,
+          clue: `充滿想像力的古典長篇故事，描述師徒四人西天取經的冒險旅程。`,
+          answer: `800`,
+          explain: `各國語文學習、詩詞、散文、小說與童話故事，都在「800 語言文學類」！`
+        },
+        {
+          type: `portal10`,
+          title: `《水彩魔法調色盤：兒童風景畫與音樂欣賞》`,
+          clue: `教導色彩搭配、素描構圖與欣賞世界名曲的美感寶典。`,
+          answer: `900`,
+          explain: `繪畫、音樂、建築、雕塑、攝影與戲劇，都是「900 藝術類」！`
+        }
+      ],
+      2: [
+        {
+          type: `anatomy`,
+          title: `解剖《長篇小說》分類號：857.7`,
+          clue: `請點擊下方代表「大類（語言文學類）」的數字位置！`,
+          segments: [
+            { text: `8`, pos: `百位` },
+            { text: `5`, pos: `十位` },
+            { text: `7`, pos: `個位` },
+            { text: `.7`, pos: `小數點後` }
+          ],
+          answerIdx: 0,
+          explain: `最左邊的百位數「8」代表第一層「大類（800 語言文學類）」！`
+        },
+        {
+          type: `anatomy`,
+          title: `解剖《台灣鯨豚圖鑑》分類號：388.5`,
+          clue: `路徑是「3 科學類 → 8 動物學 → 8 哺乳類 → .5 鯨豚目」。請點擊代表「目（哺乳類）」的位置！`,
+          segments: [
+            { text: `3`, pos: `大類` },
+            { text: `8`, pos: `綱` },
+            { text: `8`, pos: `目` },
+            { text: `.5`, pos: `細目` }
+          ],
+          answerIdx: 2,
+          explain: `個位數（小數點前一位）代表第三層「目」，這裡的個位數「8」就是「388 哺乳類」！`
+        },
+        {
+          type: `anatomy`,
+          title: `解剖《個人衛生與健康習慣》分類號：411.1`,
+          clue: `分類號越來越精細時會用到小數點！請點擊代表「細目（最細分主題）」的部位。`,
+          segments: [
+            { text: `4`, pos: `百位` },
+            { text: `1`, pos: `十位` },
+            { text: `1`, pos: `個位` },
+            { text: `.1`, pos: `小數點後` }
+          ],
+          answerIdx: 3,
+          explain: `小數點後的「.1」代表「細目」，讓圖書館能把主題分得更精準！`
+        },
+        {
+          type: `alchemy`,
+          title: `複分合成：《自然科學大辭典》`,
+          clue: `請先選擇「主類號」，再選擇「總論複分代碼」，合成這本書的分類號！`,
+          baseChoices: [
+            { code: `300`, label: `300 科學類` },
+            { code: `500`, label: `500 社會科學類` },
+            { code: `800`, label: `800 語言文學類` }
+          ],
+          subChoices: [
+            { code: `04`, label: `04 辭典・百科` },
+            { code: `09`, label: `09 歷史・現況` },
+            { code: `07`, label: `07 論文集` }
+          ],
+          expectedBase: `300`,
+          expectedSub: `04`,
+          resultCode: `304`,
+          explain: `主類號「300 科學類」結合總論複分「04 辭典」，去掉重複的兩個 0，合成為「304」！`
+        },
+        {
+          type: `alchemy`,
+          title: `複分合成：《世界藝術發展史》`,
+          clue: `把「藝術類」加上「歷史與現況」的總論複分代碼，煉成正確分類號！`,
+          baseChoices: [
+            { code: `400`, label: `400 應用科學類` },
+            { code: `900`, label: `900 藝術類` },
+            { code: `100`, label: `100 哲學類` }
+          ],
+          subChoices: [
+            { code: `04`, label: `04 辭典・百科` },
+            { code: `05`, label: `05 期刊・年鑑` },
+            { code: `09`, label: `09 歷史・現況` }
+          ],
+          expectedBase: `900`,
+          expectedSub: `09`,
+          resultCode: `909`,
+          explain: `「900 藝術類」+「09 歷史與現況」=「909 藝術史」！`
+        },
+        {
+          type: `alchemy`,
+          title: `複分合成：《教育學的演變歷史》`,
+          clue: `「520 教育學」末尾只有一個 0，加上「09 歷史」時要變成小數點形式！`,
+          baseChoices: [
+            { code: `520`, label: `520 教育學` },
+            { code: `310`, label: `310 數學` },
+            { code: `610`, label: `610 中國通史` }
+          ],
+          subChoices: [
+            { code: `04`, label: `04 辭典・百科` },
+            { code: `09`, label: `09 歷史・現況` },
+            { code: `02`, label: `02 手冊・指南` }
+          ],
+          expectedBase: `520`,
+          expectedSub: `09`,
+          resultCode: `520.9`,
+          explain: `「520 教育學」加上總論複分「09 歷史」，合成為「520.9 教育史」！`
+        }
+      ],
+      3: [
+        {
+          type: `choice`,
+          title: `案件一：《會說話的數學魔法城堡》`,
+          impClaim: `書妖喊道：「書名裡有『魔法』又有『城堡』，絕對是 800 童話小說啦！」`,
+          coverNote: `書名：《會說話的數學魔法城堡》`,
+          innerNote: `實際內容：全書都在教導分數加減、幾何面積與九九乘法技巧。`,
+          clue: `大法官！我們應該歸入哪一類，並遵守哪一項分類原則？`,
+          options: [
+            { text: `歸入 310 數學（科學類）——【實質分類原則】`, ok: true },
+            { text: `歸入 800 童話故事——【客觀分類原則】`, ok: false },
+            { text: `書名與內容各給一個分類號——【專一分類原則】`, ok: false },
+            { text: `看今天心情隨便放——【實用分類原則】`, ok: false }
+          ],
+          explain: `【實質分類原則】規定：分類必須以書的「實際內容主題」為準，絕不被花俏的書名欺騙！`
+        },
+        {
+          type: `choice`,
+          title: `案件二：《當鋼琴遇見物理聲波》`,
+          impClaim: `書妖提議：「這本書既講音樂又講物理，乾脆同時貼兩個分類號 334 和 910！」`,
+          coverNote: `書名：《當鋼琴遇見物理聲波》`,
+          innerNote: `實際內容：以物理聲波震動頻率為核心，解釋樂器發聲原理。`,
+          clue: `為什麼不能給同一本書貼上兩個分類號放到兩個地方？`,
+          options: [
+            { text: `違反【專一分類原則】：一本書只能歸入最主要、最切合的單一類目`, ok: true },
+            { text: `違反【永久分類原則】：貼兩張貼紙容易脫落`, ok: false },
+            { text: `違反【客觀分類原則】：物理比音樂更重要`, ok: false },
+            { text: `沒有違反任何原則，書妖說得對`, ok: false }
+          ],
+          explain: `【專一分類原則】要求：每本實體書在書架上只有一個位置，必須歸入最主要、最切合的單一類目！`
+        },
+        {
+          type: `choice`,
+          title: `案件三：《世界五大宗教文化圖解》`,
+          impClaim: `書妖撇嘴：「我只信奉魔法神靈，討厭其他宗教，我要把這本書改編到奇怪的雜項去！」`,
+          coverNote: `書名：《世界五大宗教文化圖解》`,
+          innerNote: `實際內容：客觀介紹佛教、基督教、伊斯蘭教、道教與猶太教的歷史與禮儀。`,
+          clue: `身為公正的編目員，應該依據哪一項原則反駁書妖？`,
+          options: [
+            { text: `【客觀分類原則】：依作者原意與客觀內容歸入 200 宗教類，不帶個人偏見`, ok: true },
+            { text: `【實質分類原則】：把不喜歡的頁面撕掉再分類`, ok: false },
+            { text: `【專一分類原則】：只能介紹其中一個宗教`, ok: false },
+            { text: `【永久分類原則】：永遠不買這本書`, ok: false }
+          ],
+          explain: `【客觀分類原則】提醒編目員：要尊重書籍的客觀主題與作者原意，絕不摻雜個人好惡與偏見！`
+        },
+        {
+          type: `choice`,
+          title: `案件四：《混亂的新任館員危機》`,
+          impClaim: `書妖館員說：「雖然大家過去十年都把台灣昆蟲圖鑑編在 387.7，但我今天想把新書改編到別的號，舊書我才懶得改！」`,
+          coverNote: `情境：館內同類書籍的分類標準突然被片面改變`,
+          innerNote: `後果：同一主題的昆蟲圖鑑被迫拆散在兩個完全不同的書架！`,
+          clue: `書妖這種朝令夕改的做法，違反了哪一項分類原則？`,
+          options: [
+            { text: `【永久分類原則】：分類標準應前後一致、穩定長久，不可隨意推翻`, ok: true },
+            { text: `【客觀分類原則】：昆蟲圖鑑不能看個人喜惡`, ok: false },
+            { text: `【實質分類原則】：昆蟲其實是植物`, ok: false },
+            { text: `【專一分類原則】：昆蟲只能有一種`, ok: false }
+          ],
+          explain: `【永久分類原則】強調：圖書館分類標準須保持長久一致性，同類書才不會四分五裂！`
+        },
+        {
+          type: `choice`,
+          title: `案件五：《低年級兒童繪本專區》`,
+          impClaim: `書妖質疑：「學校圖書館怎麼可以把適合低年級的繪本集中設成『繪本區』方便小朋友找？這不是亂改規則嗎？」`,
+          coverNote: `情境：國小圖書館為低年級學童設立清楚易找的繪本區`,
+          innerNote: `目的：配合圖書館館藏性質與小讀者的檢索能力，讓孩子借得到書！`,
+          clue: `其實學校圖書館這麼做，正是運用了哪一項智慧原則？`,
+          options: [
+            { text: `【實用分類原則】：配合館藏性質與讀者使用便利的需求`, ok: true },
+            { text: `【永久分類原則】：繪本永遠不會壞掉`, ok: false },
+            { text: `【客觀分類原則】：圖畫比文字更客觀`, ok: false },
+            { text: `【實質分類原則】：繪本沒有文字內容`, ok: false }
+          ],
+          explain: `【實用分類原則】告訴我們：分類是為了服務讀者！配合館藏特性與使用者需求做出彈性規劃非常合理。`
+        },
+        {
+          type: `choice`,
+          title: `案件六：《森林小熊的烘焙大作戰》`,
+          impClaim: `書妖得意地說：「主角是森林小熊，還穿插了幾句對話，一定是 800 兒童文學！」`,
+          coverNote: `書名：《森林小熊的烘焙大作戰》`,
+          innerNote: `實際內容：全書 85% 都是蛋糕食譜、烤箱溫度控制與材料比例教學。`,
+          clue: `綜合判斷！這本書該歸入哪裡，主要依據哪項原則？`,
+          options: [
+            { text: `歸入 427 烹飪（應用科學類）——【實質分類原則】`, ok: true },
+            { text: `歸入 388 動物學（熊類）——【實質分類原則】`, ok: false },
+            { text: `歸入 800 兒童文學——【實用分類原則】`, ok: false },
+            { text: `歸入 900 藝術類——【客觀分類原則】`, ok: false }
+          ],
+          explain: `看穿糖衣包裝！全書核心是教學食譜，依【實質分類原則】應歸入 400 應用科學類（427 烹飪）！`
+        }
+      ],
+      4: [
+        {
+          type: `forge`,
+          method: `five`,
+          title: `首尾五筆工坊：單字「文」`,
+          clue: `請依「首筆 → 尾筆」順序，在五筆密碼盤點出「文」字的 2 碼編碼！`,
+          chars: [{ char: `文`, note: `首筆：點(丶) ／ 尾筆：捺(㇏)` }],
+          targetCode: `15`,
+          explain: `「文」的第一筆是頂端的點（1），最後一筆是右下的捺（5），首尾五筆碼為「15」！`
+        },
+        {
+          type: `forge`,
+          method: `five`,
+          title: `首尾五筆工坊：單字「白」`,
+          clue: `請依「首筆 → 尾筆」順序，鍛造「白」字的 2 碼編碼！`,
+          chars: [{ char: `白`, note: `首筆：撇(丿) ／ 尾筆：底部封口橫(一)` }],
+          targetCode: `42`,
+          explain: `「白」的第一筆是上方短撇（4），最後一筆是底部封口橫（2），首尾五筆碼為「42」！`
+        },
+        {
+          type: `forge`,
+          method: `five`,
+          title: `首尾五筆組合：作者「林朱」`,
+          clue: `雙字姓名依序取「姓首、姓尾、名首、名尾」共 4 碼！提示：「林」木字旁橫起捺收，「朱」撇起捺收。`,
+          chars: [
+            { char: `林`, note: `首筆：橫(一) · 尾筆：捺(㇏)` },
+            { char: `朱`, note: `首筆：撇(丿) · 尾筆：捺(㇏)` }
+          ],
+          targetCode: `2545`,
+          explain: `「林」是 25、「朱」是 45，依序組合成四位數作者號「2545」！`
+        },
+        {
+          type: `forge`,
+          method: `four`,
+          title: `四角號碼工坊：筆形代碼辨識`,
+          clue: `請在四角密碼盤依序點出「十（交叉）」與「口（四方框）」這兩個基本形狀的數字代碼（共 2 碼）！`,
+          chars: [
+            { char: `十`, note: `形狀：交叉` },
+            { char: `口`, note: `形狀：四方框` }
+          ],
+          targetCode: `46`,
+          explain: `口訣「叉四插五方塊六」：「十」是叉（4），「口」是方（6），密碼為「46」！`
+        },
+        {
+          type: `forge`,
+          method: `four`,
+          title: `四角號碼工坊：單字全碼「王」`,
+          clue: `依「左上 → 右上 → 左下 → 右下」取角！「王」上下各有一橫貫穿左右，筆畫不重複計算時右端記為頭。`,
+          chars: [{ char: `王`, note: `左上橫 · 右上頭(無新筆) · 左下橫 · 右下頭(無新筆)` }],
+          targetCode: `1010`,
+          explain: `一橫貫穿左右端時右端記 0，所以「王」的四角號碼是經典的「1010」！`
+        },
+        {
+          type: `forge`,
+          method: `four`,
+          title: `四角號碼實戰：作者「王文山」`,
+          clue: `三字姓名口訣：「姓取前 2 碼，兩個名各取第 1 碼」！請看下方單字角碼提示，鑄造 4 碼作者號！`,
+          chars: [
+            { char: `王`, note: `1010（取前2碼）` },
+            { char: `文`, note: `0040（取第1碼）` },
+            { char: `山`, note: `2277（取第1碼）` }
+          ],
+          targetCode: `1002`,
+          explain: `「王」前兩碼 10 + 「文」第一碼 0 + 「山」第一碼 2 = 作者號「1002」！`
+        }
+      ],
+      5: [
+        {
+          type: `choice`,
+          title: `傳記偵探案 I：作者號該取誰？`,
+          clue: `兒童作家「林小魚」撰寫了《愛因斯坦的相對論奇幻人生》（分類號 785.28）。這本書的「作者號」應該取誰來編碼？`,
+          options: [
+            { text: `愛因斯坦（被傳人／傳記主角）`, ok: true },
+            { text: `林小魚（撰寫這本書的作家）`, ok: false },
+            { text: `牛頓（愛因斯坦敬佩的科學家）`, ok: false },
+            { text: `出版社名稱`, ok: false }
+          ],
+          explain: `傳記鐵則：人物傳記的作者號要取「被傳人（書中主角）」，這樣同一位名人的各種傳記才會全排在一起！`
+        },
+        {
+          type: `choice`,
+          title: `傳記偵探案 II：本國 vs 外國傳記`,
+          clue: `在 780 傳記類中，782 是中國/本國傳記，783–787 是各洲外國傳記。請問《孫中山先生傳》與《居禮夫人傳》該分別歸在哪裡？`,
+          options: [
+            { text: `《孫中山先生傳》歸 782；《居禮夫人傳》歸 785（歐洲/外國傳記）`, ok: true },
+            { text: `兩本都歸在 782`, ok: false },
+            { text: `兩本都歸在 800 文學類`, ok: false },
+            { text: `《孫中山先生傳》歸 785；《居禮夫人傳》歸 782`, ok: false }
+          ],
+          explain: `782 收錄本國（中國/台灣）傳記，歐洲科學家「居禮夫人」則歸入 785 歐洲傳記！`
+        },
+        {
+          type: `choice`,
+          title: `撞號救援 I：一模一樣的複本`,
+          clue: `書架已有《哈利波特：神秘的魔法石》（873.57 / 4421），館方又買了一本完全相同的書作為「第 2 本複本」，該加上哪個區分號？`,
+          options: [
+            { text: `c.2（複本號：Copy 2）`, ok: true },
+            { text: `v.2（冊次號：Volume 2）`, ok: false },
+            { text: `p.2（頁碼號）`, ok: false },
+            { text: `04（總論複分）`, ok: false }
+          ],
+          explain: `完全相同的一本書多買了幾本，稱為複本，要使用「c.2、c.3」複本號來區分！`
+        },
+        {
+          type: `choice`,
+          title: `撞號救援 II：上中下三冊套書`,
+          clue: `一套漫畫《魔法百科》共有上、中、下三冊，分類號與作者號相同。請問「中冊（第 2 冊）」應該標上哪個區分號？`,
+          options: [
+            { text: `v.2（部冊號：Volume 2）`, ok: true },
+            { text: `c.2（複本號：Copy 2）`, ok: false },
+            { text: `780（傳記號）`, ok: false },
+            { text: `200（宗教類）`, ok: false }
+          ],
+          explain: `多冊套書的第幾冊（卷/冊次），使用部冊號「v.1、v.2、v.3」來維持閱讀順序！`
+        },
+        {
+          type: `shelf`,
+          title: `精準排架戰 I：破解小數點迷宮`,
+          clue: `請依「由左到右、由小到大」的排架規則，依序點擊下方書本放上書架！（注意小數點比較規則）`,
+          books: [
+            { id: `b1`, title: `長篇冒險小說`, call: `857.7 / 4421` },
+            { id: `b2`, title: `奇幻短篇集`, call: `857.69 / 4421` },
+            { id: `b3`, title: `古代筆記小說`, call: `857.6 / 5012` },
+            { id: `b4`, title: `民間傳說故事`, call: `858 / 1010` }
+          ],
+          correctOrder: [`b3`, `b2`, `b1`, `b4`],
+          explain: `小數點後由左向右「逐位比較」！十分位 6 < 7，所以 857.6 < 857.69 < 857.7，最後才是 858！`
+        },
+        {
+          type: `shelf`,
+          title: `終極 Boss 排架戰 II：索書號大匯流`,
+          clue: `四本同屬 312.9 趣味數學的書撞在一起了！請排出由左到右、由小到大的正確書架順序：`,
+          books: [
+            { id: `s1`, title: `魔數迷宮 (第2冊)`, call: `312.9 / 4421 v.2` },
+            { id: `s2`, title: `幾何大進擊`, call: `312.9 / 4012` },
+            { id: `s3`, title: `魔數迷宮 (第1冊)`, call: `312.9 / 4421` },
+            { id: `s4`, title: `魔數迷宮 (第3冊)`, call: `312.9 / 4421 v.3` }
+          ],
+          correctOrder: [`s2`, `s3`, `s1`, `s4`],
+          explain: `分類號相同時比作者號（4012 < 4421），作者號也相同時比冊次區分號（無號/第1冊 < v.2 < v.3）！`
+        }
+      ]
+    };
+
+    const FIVE_STROKES_PAD = [
+      { num: `1`, desc: `點 (丶)` },
+      { num: `2`, desc: `橫 (一/挑)` },
+      { num: `3`, desc: `直 (丨)` },
+      { num: `4`, desc: `撇 (丿)` },
+      { num: `5`, desc: `捺/折 (㇏/乛)` }
+    ];
+
+    const FOUR_CORNER_PAD = [
+      { num: `0`, desc: `頭 (亠)` },
+      { num: `1`, desc: `橫 (一)` },
+      { num: `2`, desc: `垂 (丨丿)` },
+      { num: `3`, desc: `點 (丶)` },
+      { num: `4`, desc: `叉 (十ㄨ)` },
+      { num: `5`, desc: `插 (串筆)` },
+      { num: `6`, desc: `方 (口)` },
+      { num: `7`, desc: `角 (┐)` },
+      { num: `8`, desc: `八 (八人)` },
+      { num: `9`, desc: `小 (小⺌)` }
+    ];
+
+    /* =========================================================================
+       2. GAME STATE & PERSISTENCE (notebookAppApi)
+       ========================================================================= */
+    const DEFAULT_STATE = {
+      unlockedStage: 1,
+      clearedStages: [],
+      stageStars: {},
+      xp: 0,
+      coins: 0,
+      bestCombo: 0,
+      totalCorrect: 0,
+      soundEnabled: true
+    };
+
+    let appState = cloneObj(DEFAULT_STATE);
+
+    /* Ephemeral Battle Session State */
+    let battle = {
+      stageId: 1,
+      questions: [],
+      qIndex: 0,
+      hp: 5,
+      maxHp: 5,
+      combo: 0,
+      correctCount: 0,
+      lockedAnswer: false,
+      alchemyBase: null,
+      alchemySub: null,
+      forgeInput: ``,
+      shelfPlaced: []
+    };
+
+    function cloneObj(o) {
+      return JSON.parse(JSON.stringify(o));
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    async function saveAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          /* ignore transient host errors */
+        }
+      }
+    }
+
+    async function loadAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(cloneObj(DEFAULT_STATE), saved);
+          }
+        } catch (e) {
+          appState = cloneObj(DEFAULT_STATE);
+        }
+      }
+    }
+
+    /* =========================================================================
+       3. WEB AUDIO SYNTHESIZER (Pure client-side SFX, zero external files)
+       ========================================================================= */
+    let audioCtx = null;
+    function playSfx(kind) {
+      if (!appState.soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        if (kind === `hit` || kind === `correct`) {
+          const freqs = [523.25, 659.25, 783.99];
+          freqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = `triangle`;
+            osc.frequency.setValueAtTime(f, now + idx * 0.055);
+            gain.gain.setValueAtTime(0.11, now + idx * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.055);
+            osc.stop(now + idx * 0.055 + 0.24);
+          });
+        } else if (kind === `wrong`) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = `sawtooth`;
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(115, now + 0.24);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } else if (kind === `victory`) {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = `sine`;
+            osc.frequency.setValueAtTime(f, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.13, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.36);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.38);
+          });
+        } else if (kind === `click`) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = `sine`;
+          osc.frequency.setValueAtTime(640, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {
+        /* ignore audio restrictions */
+      }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      updateHud();
+      saveAppState();
+    }
+
+    /* =========================================================================
+       4. HUD & VIEW SWITCHING
+       ========================================================================= */
+    function getCurrentRank() {
+      let rank = RANKS[0];
+      for (let i = 0; i < RANKS.length; i++) {
+        if (appState.xp >= RANKS[i].minXp) rank = RANKS[i];
+      }
+      return rank;
+    }
+
+    function updateHud() {
+      const rank = getCurrentRank();
+      const nextRank = RANKS.find(r => r.lv === rank.lv + 1);
+      const rankTitleEl = document.getElementById(`hud-rank-title`);
+      const levelPillEl = document.getElementById(`hud-level-pill`);
+      if (rankTitleEl) rankTitleEl.textContent = rank.title;
+      if (levelPillEl) levelPillEl.textContent = `LV.${rank.lv} · ${rank.sub}`;
+
+      const heartsEl = document.getElementById(`hud-hearts`);
+      if (heartsEl) {
+        let hHtml = ``;
+        for (let i = 0; i < battle.maxHp; i++) {
+          const lost = i >= battle.hp ? ` lost` : ``;
+          hHtml += `<svg class="heart-icon${lost}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        }
+        heartsEl.innerHTML = hHtml;
+      }
+
+      const xpTextEl = document.getElementById(`hud-xp-text`);
+      const xpBarEl = document.getElementById(`hud-xp-bar`);
+      if (xpTextEl && xpBarEl) {
+        if (nextRank) {
+          const span = nextRank.minXp - rank.minXp;
+          const cur = appState.xp - rank.minXp;
+          const pct = Math.min(100, Math.max(0, Math.round((cur / span) * 100)));
+          xpTextEl.textContent = `${appState.xp} / ${nextRank.minXp}`;
+          xpBarEl.style.width = `${pct}%`;
+        } else {
+          xpTextEl.textContent = `${appState.xp} MAX`;
+          xpBarEl.style.width = `100%`;
+        }
+      }
+
+      const comboEl = document.getElementById(`hud-combo`);
+      if (comboEl) {
+        comboEl.textContent = `COMBO x${battle.combo}`;
+        if (battle.combo >= 2) {
+          comboEl.classList.add(`hot`);
+        } else {
+          comboEl.classList.remove(`hot`);
+        }
+      }
+
+      const coinsEl = document.getElementById(`hud-coins`);
+      if (coinsEl) coinsEl.textContent = String(appState.coins);
+
+      const badgesEl = document.getElementById(`hud-badges`);
+      if (badgesEl) badgesEl.textContent = `${appState.clearedStages.length} / 5`;
+
+      const soundLabel = document.getElementById(`sound-label`);
+      const soundIcon = document.getElementById(`sound-icon`);
+      if (soundLabel) soundLabel.textContent = appState.soundEnabled ? `音效開` : `音效關`;
+      if (soundIcon) {
+        soundIcon.setAttribute(`data-lucide`, appState.soundEnabled ? `volume-2` : `volume-x`);
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showView(viewId) {
+      [`view-map`, `view-arena`, `view-result`].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (id === viewId) el.classList.remove(`hidden`);
+          else el.classList.add(`hidden`);
+        }
+      });
+    }
+
+    function goToMap() {
+      playSfx(`click`);
+      battle.hp = battle.maxHp;
+      battle.combo = 0;
+      showView(`view-map`);
+      renderMap();
+      updateHud();
+    }
+
+    function continueCurrentStage() {
+      const target = Math.min(5, appState.unlockedStage);
+      startStage(target);
+    }
+
+    /* =========================================================================
+       5. RENDER ADVENTURE MAP
+       ========================================================================= */
+    function renderMap() {
+      const grid = document.getElementById(`portal-map-grid`);
+      if (!grid) return;
+
+      const ctaLabel = document.getElementById(`continue-quest-label`);
+      if (ctaLabel) {
+        if (appState.clearedStages.length >= 5) {
+          ctaLabel.textContent = `重溫最終試煉（第五關）`;
+        } else {
+          ctaLabel.textContent = `挑戰第 ${appState.unlockedStage} 關`;
+        }
+      }
+
+      let html = ``;
+      STAGES.forEach(st => {
+        const isCleared = appState.clearedStages.includes(st.id);
+        const isUnlocked = st.id <= appState.unlockedStage;
+        const stars = appState.stageStars[st.id] || 0;
+        const statusCls = isCleared ? `cleared` : (isUnlocked ? `unlocked` : `locked`);
+
+        let starsHtml = ``;
+        for (let s = 1; s <= 3; s++) {
+          const lit = s <= stars ? ` star-lit` : ``;
+          starsHtml += `<i data-lucide="star" width="16" height="16" class="${lit}"></i>`;
+        }
+
+        const btnText = isCleared ? `再次挑戰` : (isUnlocked ? `進入傳送門` : `封印中`);
+        const disabledAttr = isUnlocked ? `` : `disabled`;
+        const iconName = isUnlocked ? st.icon : `lock`;
+
+        html += `
+          <article class="portal-card ${statusCls}">
+            <div class="portal-card-head">
+              <span class="portal-stage-tag">${st.code}</span>
+              <div class="portal-stars" aria-label="獲得星數 ${stars} 顆星">${starsHtml}</div>
+            </div>
+
+            <div class="portal-card-body">
+              <div class="portal-ring-emblem" aria-hidden="true">
+                <i data-lucide="${iconName}" width="26" height="26"></i>
+              </div>
+              <div>
+                <h2 class="portal-card-title">${st.title}</h2>
+                <p class="portal-card-sub">${st.subtitle}</p>
+              </div>
+            </div>
+
+            <div class="portal-card-foot">
+              <span class="badge-mini">
+                <i data-lucide="award" width="15" height="15"></i>
+                ${st.badgeName}
+              </span>
+              <button type="button" class="btn-portal-enter" ${disabledAttr} onclick="startStage(${st.id})">
+                <span>${btnText}</span>
+                <i data-lucide="${isUnlocked ? `arrow-right` : `lock`}" width="16" height="16"></i>
+              </button>
+            </div>
+          </article>
+        `;
+      });
+
+      grid.innerHTML = html;
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* =========================================================================
+       6. STAGE ARENA ENGINE
+       ========================================================================= */
+    function startStage(stageId) {
+      if (stageId > appState.unlockedStage) return;
+      playSfx(`click`);
+
+      const stageMeta = STAGES.find(s => s.id === stageId);
+      if (!stageMeta) return;
+
+      let qList = cloneObj(STAGE_QUESTIONS[stageId] || []);
+      if (stageId === 1) {
+        qList = shuffleArray(qList);
+      }
+
+      battle = {
+        stageId: stageId,
+        questions: qList,
+        qIndex: 0,
+        hp: 5,
+        maxHp: 5,
+        combo: 0,
+        correctCount: 0,
+        lockedAnswer: false,
+        alchemyBase: null,
+        alchemySub: null,
+        forgeInput: ``,
+        shelfPlaced: []
+      };
+
+      const kickerEl = document.getElementById(`arena-stage-kicker`);
+      const nameEl = document.getElementById(`arena-stage-name`);
+      if (kickerEl) kickerEl.textContent = `${stageMeta.code} · ${stageMeta.badgeName}`;
+      if (nameEl) nameEl.textContent = stageMeta.title;
+
+      showView(`view-arena`);
+      renderArenaQuestion();
+      updateHud();
+    }
+
+    function renderPips() {
+      const pipsEl = document.getElementById(`arena-pips`);
+      if (!pipsEl) return;
+      let html = ``;
+      for (let i = 0; i < battle.questions.length; i++) {
+        const cls = i < battle.qIndex ? `done` : (i === battle.qIndex ? `current` : ``);
+        html += `<span class="pip ${cls}"></span>`;
+      }
+      pipsEl.innerHTML = html;
+    }
+
+    function renderArenaQuestion() {
+      renderPips();
+      const q = battle.questions[battle.qIndex];
+      if (!q) return;
+
+      battle.lockedAnswer = false;
+      battle.alchemyBase = null;
+      battle.alchemySub = null;
+      battle.forgeInput = ``;
+      battle.shelfPlaced = [];
+
+      const fb = document.getElementById(`arena-feedback`);
+      if (fb) {
+        fb.className = `hidden`;
+        fb.innerHTML = ``;
+      }
+
+      const host = document.getElementById(`arena-question-host`);
+      const ws = document.getElementById(`arena-workspace`);
+      if (!host || !ws) return;
+
+      const stageMeta = STAGES.find(s => s.id === battle.stageId);
+      const isIce = stageMeta && stageMeta.portalColor === `ice`;
+      const tomeCls = isIce ? `tome-avatar ice` : `tome-avatar`;
+
+      host.innerHTML = `
+        <div class="quest-prompt-box">
+          <div class="${tomeCls}" aria-hidden="true">
+            <i data-lucide="book-open" width="32" height="32"></i>
+            <span class="tome-spine-tag">Q${battle.qIndex + 1}/${battle.questions.length}</span>
+          </div>
+          <div>
+            <span class="prompt-label">試煉任務第 ${battle.qIndex + 1} 題（共 ${battle.questions.length} 題）</span>
+            <h3 class="prompt-title">${q.title}</h3>
+            <p class="prompt-desc">${q.clue}</p>
+          </div>
+        </div>
+      `;
+
+      /* Render stage-specific interactive mechanic */
+      if (q.type === `portal10`) {
+        let gridHtml = `<div class="ten-portals-grid">`;
+        TEN_CLASSES.forEach(c => {
+          gridHtml += `
+            <button type="button" class="class-portal-btn" data-code="${c.code}" onclick="submitPortal10('${c.code}', this)">
+              <span class="class-code-badge">${c.code}</span>
+              <span>
+                <span class="class-name-text">${c.name}</span>
+                <span class="class-sub-text">${c.desc}</span>
+              </span>
+            </button>
+          `;
+        });
+        gridHtml += `</div>`;
+        ws.innerHTML = gridHtml;
+      } else if (q.type === `anatomy`) {
+        let segHtml = `<div class="anatomy-digits-row">`;
+        q.segments.forEach((seg, idx) => {
+          segHtml += `
+            <button type="button" class="digit-rune-btn" onclick="submitAnatomy(${idx}, this)">
+              <span>${seg.text}</span>
+              <span class="digit-pos-hint">${seg.pos}</span>
+            </button>
+          `;
+        });
+        segHtml += `</div>`;
+        ws.innerHTML = segHtml;
+      } else if (q.type === `alchemy`) {
+        renderAlchemyWorkspace(q);
+      } else if (q.type === `choice`) {
+        let extra = ``;
+        if (q.impClaim) {
+          extra += `
+            <div class="imp-claim-banner">
+              <i data-lucide="ghost" width="20" height="20"></i>
+              <span>${q.impClaim}</span>
+            </div>
+          `;
+        }
+        if (q.coverNote && q.innerNote) {
+          extra += `
+            <div class="reality-scan-row">
+              <div class="scan-card">
+                <span class="scan-card-label">外觀線索</span>
+                <span>${q.coverNote}</span>
+              </div>
+              <div class="scan-card">
+                <span class="scan-card-label">真實內文掃描</span>
+                <span>${q.innerNote}</span>
+              </div>
+            </div>
+          `;
+        }
+        let optsHtml = `<div class="options-grid">`;
+        const shuffledIndices = shuffleArray(q.options.map((_, idx) => idx));
+        shuffledIndices.forEach(idx => {
+          const opt = q.options[idx];
+          optsHtml += `
+            <button type="button" class="option-card-btn" onclick="submitChoice(${idx}, this)">
+              <span>${opt.text}</span>
+              <i data-lucide="sparkles" width="18" height="18"></i>
+            </button>
+          `;
+        });
+        optsHtml += `</div>`;
+        ws.innerHTML = `<div style="display:flex; flex-direction:column; gap:var(--space-md);">${extra}${optsHtml}</div>`;
+      } else if (q.type === `forge`) {
+        renderForgeWorkspace(q);
+      } else if (q.type === `shelf`) {
+        renderShelfWorkspace(q);
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* --- Stage 1 Handler --- */
+    function submitPortal10(chosenCode, btnEl) {
+      if (battle.lockedAnswer) return;
+      const q = battle.questions[battle.qIndex];
+      const isOk = chosenCode === q.answer;
+      battle.lockedAnswer = true;
+
+      const allBtns = document.querySelectorAll(`.class-portal-btn`);
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.code === q.answer) b.classList.add(`correct`);
+      });
+      if (!isOk && btnEl) btnEl.classList.add(`wrong`);
+
+      resolveAnswer(isOk, q.explain);
+    }
+
+    /* --- Stage 2 Handlers --- */
+    function submitAnatomy(idx, btnEl) {
+      if (battle.lockedAnswer) return;
+      const q = battle.questions[battle.qIndex];
+      const isOk = idx === q.answerIdx;
+      battle.lockedAnswer = true;
+
+      const allBtns = document.querySelectorAll(`.digit-rune-btn`);
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.answerIdx) b.classList.add(`correct`);
+      });
+      if (!isOk && btnEl) btnEl.classList.add(`wrong`);
+
+      resolveAnswer(isOk, q.explain);
+    }
+
+    function renderAlchemyWorkspace(q) {
+      const ws = document.getElementById(`arena-workspace`);
+      if (!ws) return;
+
+      const baseFilled = battle.alchemyBase ? `filled` : ``;
+      const subFilled = battle.alchemySub ? `filled` : ``;
+      const canBrew = battle.alchemyBase && battle.alchemySub && !battle.lockedAnswer;
+
+      let baseBtns = ``;
+      q.baseChoices.forEach(c => {
+        const activeStyle = battle.alchemyBase === c.code ? `style="border-color: var(--tertiary); background: var(--sky-tint);"` : ``;
+        baseBtns += `
+          <button type="button" class="option-card-btn" ${activeStyle} ${battle.lockedAnswer ? `disabled` : ``} onclick="pickAlchemyBase('${c.code}')">
+            <span>${c.label}</span>
+          </button>
+        `;
+      });
+
+      let subBtns = ``;
+      q.subChoices.forEach(c => {
+        const activeStyle = battle.alchemySub === c.code ? `style="border-color: var(--primary); background: var(--brass-tint);"` : ``;
+        subBtns += `
+          <button type="button" class="option-card-btn" ${activeStyle} ${battle.lockedAnswer ? `disabled` : ``} onclick="pickAlchemySub('${c.code}')">
+            <span>${c.label}</span>
+          </button>
+        `;
+      });
+
+      ws.innerHTML = `
+        <div class="alchemy-stage">
+          <div class="alchemy-equation">
+            <div class="alchemy-slot ${baseFilled}">
+              <span class="alchemy-slot-label">主類號</span>
+              <span class="alchemy-slot-val">${battle.alchemyBase || `請選擇`}</span>
+            </div>
+            <span style="font-size:1.5rem; font-weight:700; color:var(--primary);">+</span>
+            <div class="alchemy-slot ${subFilled}">
+              <span class="alchemy-slot-label">複分表代碼</span>
+              <span class="alchemy-slot-val">${battle.alchemySub || `請選擇`}</span>
+            </div>
+            <span style="font-size:1.5rem; font-weight:700; color:var(--primary);">=</span>
+            <div class="alchemy-slot result">
+              <span class="alchemy-slot-label">目標魔藥</span>
+              <span class="alchemy-slot-val">${battle.lockedAnswer ? q.resultCode : `? ? ?`}</span>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap:var(--space-md);">
+            <div>
+              <div style="font-family:var(--font-label); font-size:0.8rem; color:var(--tertiary); margin-bottom:6px;">步驟 1：選擇主類號</div>
+              <div style="display:flex; flex-direction:column; gap:var(--space-xs);">${baseBtns}</div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-label); font-size:0.8rem; color:var(--primary); margin-bottom:6px;">步驟 2：選擇總論複分代碼</div>
+              <div style="display:flex; flex-direction:column; gap:var(--space-xs);">${subBtns}</div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:center;">
+            <button type="button" class="btn-primary-quest" ${canBrew ? `` : `disabled`} onclick="submitAlchemy()">
+              <i data-lucide="flask-conical" width="18" height="18"></i>
+              <span>煉製分類號！</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function pickAlchemyBase(code) {
+      if (battle.lockedAnswer) return;
+      playSfx(`click`);
+      battle.alchemyBase = code;
+      renderAlchemyWorkspace(battle.questions[battle.qIndex]);
+    }
+
+    function pickAlchemySub(code) {
+      if (battle.lockedAnswer) return;
+      playSfx(`click`);
+      battle.alchemySub = code;
+      renderAlchemyWorkspace(battle.questions[battle.qIndex]);
+    }
+
+    function submitAlchemy() {
+      if (battle.lockedAnswer || !battle.alchemyBase || !battle.alchemySub) return;
+      const q = battle.questions[battle.qIndex];
+      const isOk = battle.alchemyBase === q.expectedBase && battle.alchemySub === q.expectedSub;
+      battle.lockedAnswer = true;
+      renderAlchemyWorkspace(q);
+      resolveAnswer(isOk, q.explain);
+    }
+
+    /* --- Stage 3 & 5 Choice Handler --- */
+    function submitChoice(originalIdx, btnEl) {
+      if (battle.lockedAnswer) return;
+      const q = battle.questions[battle.qIndex];
+      const chosen = q.options[originalIdx];
+      const isOk = !!(chosen && chosen.ok);
+      battle.lockedAnswer = true;
+
+      const allBtns = document.querySelectorAll(`.option-card-btn`);
+      allBtns.forEach(b => {
+        b.disabled = true;
+        const txt = b.textContent.trim();
+        const rightOpt = q.options.find(o => o.ok);
+        if (rightOpt && txt.includes(rightOpt.text)) {
+          b.classList.add(`correct`);
+        }
+      });
+      if (!isOk && btnEl) btnEl.classList.add(`wrong`);
+
+      resolveAnswer(isOk, q.explain);
+    }
+
+    /* --- Stage 4 Forge Handlers --- */
+    function renderForgeWorkspace(q) {
+      const ws = document.getElementById(`arena-workspace`);
+      if (!ws) return;
+
+      let charsHtml = ``;
+      q.chars.forEach(ch => {
+        charsHtml += `
+          <div class="calligraphy-char-box">
+            <div class="calligraphy-glyph">${ch.char}</div>
+            <span class="glyph-ref-tag">${ch.note}</span>
+          </div>
+        `;
+      });
+
+      const len = q.targetCode.length;
+      let slotsHtml = ``;
+      for (let i = 0; i < len; i++) {
+        const ch = battle.forgeInput[i] || ``;
+        const filledCls = ch ? `filled` : (i === battle.forgeInput.length ? `active-cursor` : ``);
+        slotsHtml += `<div class="anvil-slot ${filledCls}">${ch}</div>`;
+      }
+
+      const padSource = q.method === `five` ? FIVE_STROKES_PAD : FOUR_CORNER_PAD;
+      let padHtml = `<div class="cipher-pad-grid">`;
+      padSource.forEach(item => {
+        padHtml += `
+          <button type="button" class="cipher-key-btn" ${battle.lockedAnswer ? `disabled` : ``} onclick="forgeAppend('${item.num}')">
+            <span class="cipher-num">${item.num}</span>
+            <span class="cipher-desc">${item.desc}</span>
+          </button>
+        `;
+      });
+      padHtml += `</div>`;
+
+      const readyToSubmit = battle.forgeInput.length === len && !battle.lockedAnswer;
+
+      ws.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div class="forge-blueprint">
+            <div style="display:flex; gap:var(--space-md); flex-wrap:wrap; justify-content:center;">
+              ${charsHtml}
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:var(--space-sm);">
+              <span style="font-family:var(--font-label); font-size:0.8rem; color:var(--tertiary);">
+                鍛造密碼槽（需輸入 ${len} 碼）
+              </span>
+              <div class="cipher-anvil-slots">${slotsHtml}</div>
+            </div>
+          </div>
+
+          ${padHtml}
+
+          <div class="forge-action-bar">
+            <button type="button" class="btn-secondary-quest" ${battle.lockedAnswer || battle.forgeInput.length === 0 ? `disabled` : ``} onclick="forgeBackspace()">
+              <i data-lucide="delete" width="18" height="18"></i>
+              <span>退回一碼</span>
+            </button>
+            <button type="button" class="btn-primary-quest" ${readyToSubmit ? `` : `disabled`} onclick="submitForge()">
+              <i data-lucide="hammer" width="18" height="18"></i>
+              <span>敲擊鑄造作者號！</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function forgeAppend(digit) {
+      if (battle.lockedAnswer) return;
+      const q = battle.questions[battle.qIndex];
+      if (battle.forgeInput.length >= q.targetCode.length) return;
+      playSfx(`click`);
+      battle.forgeInput += digit;
+      renderForgeWorkspace(q);
+    }
+
+    function forgeBackspace() {
+      if (battle.lockedAnswer || battle.forgeInput.length === 0) return;
+      playSfx(`click`);
+      battle.forgeInput = battle.forgeInput.slice(0, -1);
+      renderForgeWorkspace(battle.questions[battle.qIndex]);
+    }
+
+    function submitForge() {
+      if (battle.lockedAnswer) return;
+      const q = battle.questions[battle.qIndex];
+      if (battle.forgeInput.length !== q.targetCode.length) return;
+      const isOk = battle.forgeInput === q.targetCode;
+      battle.lockedAnswer = true;
+      renderForgeWorkspace(q);
+      resolveAnswer(isOk, q.explain);
+    }
+
+    /* --- Stage 5 Shelf Ordering Handlers --- */
+    function renderShelfWorkspace(q) {
+      const ws = document.getElementById(`arena-workspace`);
+      if (!ws) return;
+
+      let rackHtml = `<div class="library-shelf-rack">`;
+      for (let i = 0; i < q.books.length; i++) {
+        const placedId = battle.shelfPlaced[i];
+        if (placedId) {
+          const bk = q.books.find(b => b.id === placedId);
+          rackHtml += `
+            <div class="shelf-slot-drop filled">
+              <button type="button" class="book-spine-card" ${battle.lockedAnswer ? `disabled` : ``} onclick="removeShelfBook('${bk.id}')">
+                <span class="book-spine-title">${bk.title}</span>
+                <span class="call-label-sticker">${bk.call}</span>
+              </button>
+            </div>
+          `;
+        } else {
+          rackHtml += `
+            <div class="shelf-slot-drop">
+              <span>第 ${i + 1} 格</span>
+              <span style="font-size:0.72rem;">由左向右擺放</span>
+            </div>
+          `;
+        }
+      }
+      rackHtml += `</div>`;
+
+      const remaining = q.books.filter(b => !battle.shelfPlaced.includes(b.id));
+      let trayHtml = `<div class="tray-books-row">`;
+      remaining.forEach(bk => {
+        trayHtml += `
+          <button type="button" class="book-spine-card" ${battle.lockedAnswer ? `disabled` : ``} onclick="placeShelfBook('${bk.id}')">
+            <span class="book-spine-title">${bk.title}</span>
+            <span class="call-label-sticker">${bk.call}</span>
+          </button>
+        `;
+      });
+      trayHtml += `</div>`;
+
+      const canCheck = battle.shelfPlaced.length === q.books.length && !battle.lockedAnswer;
+
+      ws.innerHTML = `
+        <div class="shelf-arena">
+          <div>
+            <div style="font-family:var(--font-label); font-size:0.8rem; color:var(--primary); margin-bottom:6px;">
+              目標書架（由左到右，由小到大；點擊已放上的書可收回）
+            </div>
+            ${rackHtml}
+          </div>
+          <div>
+            <div style="font-family:var(--font-label); font-size:0.8rem; color:var(--tertiary); margin-bottom:6px;">
+              待排架書車（點擊書本放上書架）
+            </div>
+            ${remaining.length > 0 ? trayHtml : `<div style="text-align:center; color:var(--on-surface-variant); padding:var(--space-sm);">全部書本已放上書架，請按下確認排架！</div>`}
+          </div>
+          <div style="display:flex; justify-content:center; gap:var(--space-md); flex-wrap:wrap;">
+            <button type="button" class="btn-secondary-quest" ${battle.lockedAnswer || battle.shelfPlaced.length === 0 ? `disabled` : ``} onclick="clearShelfBooks()">
+              <i data-lucide="rotate-ccw" width="18" height="18"></i>
+              <span>重新排架</span>
+            </button>
+            <button type="button" class="btn-primary-quest" ${canCheck ? `` : `disabled`} onclick="submitShelf()">
+              <i data-lucide="check-circle" width="18" height="18"></i>
+              <span>確認排架順序！</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function placeShelfBook(bookId) {
+      if (battle.lockedAnswer) return;
+      const q = battle.questions[battle.qIndex];
+      if (battle.shelfPlaced.includes(bookId)) return;
+      playSfx(`click`);
+      battle.shelfPlaced.push(bookId);
+      renderShelfWorkspace(q);
+    }
+
+    function removeShelfBook(bookId) {
+      if (battle.lockedAnswer) return;
+      const q = battle.questions[battle.qIndex];
+      playSfx(`click`);
+      battle.shelfPlaced = battle.shelfPlaced.filter(id => id !== bookId);
+      renderShelfWorkspace(q);
+    }
+
+    function clearShelfBooks() {
+      if (battle.lockedAnswer) return;
+      playSfx(`click`);
+      battle.shelfPlaced = [];
+      renderShelfWorkspace(battle.questions[battle.qIndex]);
+    }
+
+    function submitShelf() {
+      if (battle.lockedAnswer) return;
+      const q = battle.questions[battle.qIndex];
+      if (battle.shelfPlaced.length !== q.books.length) return;
+      const isOk = battle.shelfPlaced.every((id, i) => id === q.correctOrder[i]);
+      battle.lockedAnswer = true;
+      renderShelfWorkspace(q);
+      resolveAnswer(isOk, q.explain);
+    }
+
+    /* =========================================================================
+       7. COMBAT RESOLUTION, HP, XP, COMBO & VICTORY
+       ========================================================================= */
+    function resolveAnswer(isOk, explainText) {
+      const fb = document.getElementById(`arena-feedback`);
+      const panel = document.getElementById(`arena-panel`);
+
+      if (isOk) {
+        playSfx(`correct`);
+        battle.combo += 1;
+        battle.correctCount += 1;
+        if (battle.combo > appState.bestCombo) appState.bestCombo = battle.combo;
+
+        const gainedXp = 25 + Math.min(25, (battle.combo - 1) * 5);
+        const gainedCoins = 15 + (battle.combo >= 3 ? 10 : 0);
+        appState.xp += gainedXp;
+        appState.coins += gainedCoins;
+        appState.totalCorrect += 1;
+
+        if (fb) {
+          fb.className = `feedback-banner is-success`;
+          fb.innerHTML = `
+            <div>
+              <h4 class="feedback-msg-title" style="color:var(--positive);">
+                魔法命中！+${gainedXp} EXP · +${gainedCoins} 金幣 ${battle.combo >= 2 ? `（COMBO x${battle.combo}！）` : ``}
+              </h4>
+              <p class="feedback-msg-body">${explainText}</p>
+            </div>
+            <button type="button" class="btn-primary-quest" onclick="nextQuestion()">
+              <span>${battle.qIndex + 1 < battle.questions.length ? `下一關卡試煉` : `查看通關結算`}</span>
+              <i data-lucide="arrow-right" width="18" height="18"></i>
+            </button>
+          `;
+        }
+      } else {
+        playSfx(`wrong`);
+        battle.combo = 0;
+        battle.hp = Math.max(0, battle.hp - 1);
+        if (panel) {
+          panel.classList.remove(`shake`);
+          void panel.offsetWidth;
+          panel.classList.add(`shake`);
+        }
+
+        const isDead = battle.hp <= 0;
+        if (fb) {
+          fb.className = `feedback-banner is-error`;
+          fb.innerHTML = `
+            <div>
+              <h4 class="feedback-msg-title" style="color:var(--error);">
+                遭到魔書反擊！失去 1 顆生命愛心（COMBO 歸零）
+              </h4>
+              <p class="feedback-msg-body">${explainText}</p>
+            </div>
+            <button type="button" class="btn-primary-quest" onclick="${isDead ? `showDefeatScreen()` : `nextQuestion()`}">
+              <span>${isDead ? `查看魔力狀態` : (battle.qIndex + 1 < battle.questions.length ? `重整陣腳，下一題` : `查看結算`)}</span>
+              <i data-lucide="arrow-right" width="18" height="18"></i>
+            </button>
+          `;
+        }
+      }
+
+      updateHud();
+      saveAppState();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function nextQuestion() {
+      playSfx(`click`);
+      if (battle.hp <= 0) {
+        showDefeatScreen();
+        return;
+      }
+      battle.qIndex += 1;
+      if (battle.qIndex >= battle.questions.length) {
+        showVictoryScreen();
+      } else {
+        renderArenaQuestion();
+      }
+    }
+
+    function showDefeatScreen() {
+      const card = document.getElementById(`result-card`);
+      if (!card) return;
+      showView(`view-result`);
+
+      card.innerHTML = `
+        <div class="portal-ring-emblem" style="width:78px;height:78px;border-color:var(--error);color:var(--error);box-shadow:none;">
+          <i data-lucide="heart-crack" width="38" height="38"></i>
+        </div>
+        <h2 class="quest-title">魔力愛心耗盡了！</h2>
+        <p class="quest-subtitle">沒關係，真正的大法師都在試煉中愈戰愈勇！別忘了善用「魔法錦囊」秘訣喔！</p>
+        <div style="display:flex; gap:var(--space-md); flex-wrap:wrap; justify-content:center; margin-top:var(--space-sm);">
+          <button type="button" class="btn-secondary-quest" onclick="goToMap()">
+            <i data-lucide="map" width="18" height="18"></i>
+            <span>返回冒險地圖</span>
+          </button>
+          <button type="button" class="btn-primary-quest" onclick="startStage(${battle.stageId})">
+            <i data-lucide="rotate-cw" width="18" height="18"></i>
+            <span>補滿生命重新挑戰！</span>
+          </button>
+        </div>
+      `;
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showVictoryScreen() {
+      playSfx(`victory`);
+      const stageMeta = STAGES.find(s => s.id === battle.stageId);
+      const stars = battle.hp >= 4 ? 3 : (battle.hp >= 2 ? 2 : 1);
+
+      if (!appState.clearedStages.includes(battle.stageId)) {
+        appState.clearedStages.push(battle.stageId);
+      }
+      const prevStars = appState.stageStars[battle.stageId] || 0;
+      if (stars > prevStars) appState.stageStars[battle.stageId] = stars;
+
+      const bonusCoins = stars * 20;
+      appState.coins += bonusCoins;
+
+      const newlyUnlocked = battle.stageId === appState.unlockedStage && appState.unlockedStage < 5;
+      if (newlyUnlocked) {
+        appState.unlockedStage = battle.stageId + 1;
+      }
+
+      updateHud();
+      saveAppState();
+      showView(`view-result`);
+
+      let starsBig = ``;
+      for (let i = 1; i <= 3; i++) {
+        starsBig += `<i data-lucide="star" width="38" height="38" class="${i <= stars ? `lit` : ``}"></i>`;
+      }
+
+      const nextStageBtn = battle.stageId < 5
+        ? `<button type="button" class="btn-primary-quest" onclick="startStage(${battle.stageId + 1})">
+             <span>開啟第 ${battle.stageId + 1} 關傳送門！</span>
+             <i data-lucide="arrow-right" width="20" height="20"></i>
+           </button>`
+        : `<button type="button" class="btn-primary-quest" onclick="openBadgeVault()">
+             <i data-lucide="crown" width="20" height="20"></i>
+             <span>欣賞五枚大圖書館傳說徽章！</span>
+           </button>`;
+
+      const card = document.getElementById(`result-card`);
+      if (card) {
+        card.innerHTML = `
+          <div class="portal-ring-emblem" style="width:82px;height:82px;">
+            <i data-lucide="award" width="40" height="40"></i>
+          </div>
+          <span class="hero-kicker">${stageMeta ? stageMeta.code : ``} 通關成功！</span>
+          <h2 class="quest-title">奪得「<em>${stageMeta ? stageMeta.badgeName : ``}</em>」！</h2>
+          <div class="victory-stars-big">${starsBig}</div>
+          <div class="victory-stats-row">
+            <div class="victory-stat-box">
+              <div style="font-size:0.8rem; color:var(--on-surface-variant);">答對題數</div>
+              <div class="victory-stat-val">${battle.correctCount} / ${battle.questions.length}</div>
+            </div>
+            <div class="victory-stat-box">
+              <div style="font-size:0.8rem; color:var(--on-surface-variant);">剩餘生命</div>
+              <div class="victory-stat-val">${battle.hp} ♥</div>
+            </div>
+            <div class="victory-stat-box">
+              <div style="font-size:0.8rem; color:var(--on-surface-variant);">通關金幣賞賜</div>
+              <div class="victory-stat-val">+${bonusCoins}</div>
+            </div>
+          </div>
+          <p class="quest-subtitle">
+            ${newlyUnlocked ? `新的時空裂縫在前方開啟了，下一關傳送門已經解鎖！` : (battle.stageId === 5 ? `恭喜你完成全部五大分類法試煉，成為真正的大圖書館守護者！` : `你的分類法魔力更加精純了！`)}
+          </p>
+          <div style="display:flex; gap:var(--space-md); flex-wrap:wrap; justify-content:center; margin-top:var(--space-sm);">
+            <button type="button" class="btn-secondary-quest" onclick="goToMap()">
+              <i data-lucide="map" width="18" height="18"></i>
+              <span>回到冒險地圖</span>
+            </button>
+            ${nextStageBtn}
+          </div>
+        `;
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* =========================================================================
+       8. MODALS: MAGIC GRIMOIRE HINT POUCH, BADGE VAULT, INLINE RESET
+       ========================================================================= */
+    function openHintPouch() {
+      playSfx(`click`);
+      const stageMeta = STAGES.find(s => s.id === battle.stageId);
+      const body = document.getElementById(`hint-scroll-body`);
+      const title = document.getElementById(`hint-modal-title`);
+      if (body && stageMeta) {
+        body.innerHTML = stageMeta.hintHtml;
+      }
+      if (title && stageMeta) {
+        title.innerHTML = `<i data-lucide="scroll-text" width="22" height="22"></i><span>魔法錦囊：${stageMeta.title}</span>`;
+      }
+      const modal = document.getElementById(`modal-hint`);
+      if (modal) modal.classList.add(`open`);
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function openBadgeVault() {
+      playSfx(`click`);
+      const statsEl = document.getElementById(`vault-summary-stats`);
+      const gridEl = document.getElementById(`badges-vault-grid`);
+      const rank = getCurrentRank();
+
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="victory-stat-box">
+            <div style="font-size:0.78rem; color:var(--on-surface-variant);">魔法師稱號</div>
+            <div style="font-weight:700; color:var(--on-surface);">${rank.title}</div>
+          </div>
+          <div class="victory-stat-box">
+            <div style="font-size:0.78rem; color:var(--on-surface-variant);">總經驗值</div>
+            <div class="victory-stat-val">${appState.xp}</div>
+          </div>
+          <div class="victory-stat-box">
+            <div style="font-size:0.78rem; color:var(--on-surface-variant);">最高連擊</div>
+            <div class="victory-stat-val">x${appState.bestCombo}</div>
+          </div>
+          <div class="victory-stat-box">
+            <div style="font-size:0.78rem; color:var(--on-surface-variant);">累積答對</div>
+            <div class="victory-stat-val">${appState.totalCorrect}</div>
+          </div>
+        `;
+      }
+
+      if (gridEl) {
+        let html = ``;
+        STAGES.forEach(st => {
+          const earned = appState.clearedStages.includes(st.id);
+          const stars = appState.stageStars[st.id] || 0;
+          html += `
+            <div class="badge-trophy-card ${earned ? `earned` : `unearned`}">
+              <div class="portal-ring-emblem" style="width:52px;height:52px;">
+                <i data-lucide="${earned ? st.icon : `lock`}" width="24" height="24"></i>
+              </div>
+              <strong style="color:${earned ? `var(--primary)` : `var(--on-surface-variant)`};">${st.badgeName}</strong>
+              <span style="font-size:0.8rem; color:var(--on-surface-variant);">${st.title}</span>
+              <span style="font-family:var(--font-label); font-size:0.78rem; color:var(--tertiary);">
+                ${earned ? `已獲得 · ${stars} ★` : `尚未解鎖`}
+              </span>
+            </div>
+          `;
+        });
+        gridEl.innerHTML = html;
+      }
+
+      const modal = document.getElementById(`modal-vault`);
+      if (modal) modal.classList.add(`open`);
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function closeModal(modalId) {
+      playSfx(`click`);
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.remove(`open`);
+    }
+
+    let resetArmTimer = null;
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`is-armed`);
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `點我確認清除`;
+        clearTimeout(resetArmTimer);
+        resetArmTimer = setTimeout(() => {
+          btn.dataset.armed = `false`;
+          btn.classList.remove(`is-armed`);
+          if (span) span.textContent = `重置`;
+        }, 3500);
+        return;
+      }
+
+      clearTimeout(resetArmTimer);
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`is-armed`);
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `重置`;
+
+      appState = cloneObj(DEFAULT_STATE);
+      battle.hp = battle.maxHp;
+      battle.combo = 0;
+      saveAppState();
+      goToMap();
+    }
+
+    /* =========================================================================
+       9. BOOTSTRAP & INITIALIZATION
+       ========================================================================= */
+    async function initApp() {
+      await loadAppState();
+      renderMap();
+      updateHud();
+
+      /* Close modals when clicking outside or pressing Escape */
+      [`modal-hint`, `modal-vault`].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener(`click`, function (ev) {
+            if (ev.target === el) closeModal(id);
+          });
+        }
+      });
+      document.addEventListener(`keydown`, function (ev) {
+        if (ev.key === `Escape`) {
+          closeModal(`modal-hint`);
+          closeModal(`modal-vault`);
+        }
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
